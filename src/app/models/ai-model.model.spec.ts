@@ -215,6 +215,17 @@ describe('benchmark versions', () => {
     }
   });
 
+  it('gives each data entry and effort level with a time all three times, so it has a response time', () => {
+    type Timed = Pick<AiModel, 'inputProcessingTime' | 'thinkingTime' | 'outputTime'>;
+    const levels: {name: string, v: Timed}[] = AI_MODELS.flatMap(m => [{name: m.id, v: m},
+      ...m.efforts.map(level => ({name: `${m.id} ${level.effort}`, v: level}))]);
+    for (const {name, v} of levels) {
+      const times = [v.inputProcessingTime, v.thinkingTime, v.outputTime];
+      if (times.some(x => x !== null)) expect(responseTimeOf(v), name).not.toBeNull();
+    }
+    expect(levels.some(({v}) => responseTimeOf(v) !== null)).toBe(true);
+  });
+
   it('estimates the score of each outdated data entry and of its effort levels, and of no other entry', () => {
     const latest = latestBenchmarkVersion(AI_MODELS);
     for (const m of AI_MODELS) {
