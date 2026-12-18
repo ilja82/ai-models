@@ -120,9 +120,12 @@ describe('missing measurements', () => {
     expect(lines).toContain('★ Run cost: no data');
   });
 
-  it('shows the cache price in the tooltip', () => {
-    expect(buildModelTooltipLines(testModel())).toContain('Cache: no cache, input price');
-    expect(buildModelTooltipLines(testModel({cacheCosts: 0.1}))).toContain('Cache: $0.100/M tokens');
+  it('shows the cache read and write prices in the tooltip', () => {
+    expect(buildModelTooltipLines(testModel())).toContain('Cache read: no cache, input price');
+    expect(buildModelTooltipLines(testModel()).some(l => l.startsWith('Cache write'))).toBe(false);
+    const cached = buildModelTooltipLines(testModel({cacheCosts: 0.1, cacheWriteCosts: 1.25}));
+    expect(cached).toContain('Cache read: $0.100/M tokens');
+    expect(cached).toContain('Cache write: $1.250/M tokens');
     expect(buildModelTooltipLines(testModel())).toContain(
       `★ Price: $${blendedPriceOf(testModel())!.toFixed(3)}/M tokens (blended by usage: ${priceBlendLabel()})`);
   });
@@ -341,7 +344,7 @@ describe('providers of the data entries', () => {
   it('keeps only the selected API models active', () => {
     const active = AI_MODELS.filter(m => !m.localModel && !m.deprecated).map(m => m.id).sort();
     expect(active).toEqual([
-      'claude-haiku-5.5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'deepseek-v4.1-flash-1017',
+      'claude-haiku-5.5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'deepseek-v4.1-flash-1214',
       'glm-5.3', 'glm-5.3-flash', 'kimi-k3.1-pro',
     ]);
   });

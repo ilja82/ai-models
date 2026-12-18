@@ -23,7 +23,7 @@ type ComputedSortKey = 'latency' | 'responseTime' | 'costPerRequest';
 type SortDir = 'asc' | 'desc';
 
 type NumericCol =
-  | 'inputCosts' | 'outputCosts' | 'costsToRun' | 'costPerRequest'
+  | 'inputCosts' | 'outputCosts' | 'cacheCosts' | 'cacheWriteCosts' | 'costsToRun' | 'costPerRequest'
   | 'contextWindow' | 'maxInputTokens' | 'maxOutputTokens'
   | 'minVramRequirement'
   | 'overallIntelligence'
@@ -81,6 +81,8 @@ const niceLinearBounds: BoundsFn = (rawMin, rawMax) => {
 const COL_META: Record<NumericCol, ColMeta> = {
   inputCosts: {higherIsBetter: false, log: true, get: m => m.inputCosts, bounds: decadeBounds},
   outputCosts: {higherIsBetter: false, log: true, get: m => m.outputCosts, bounds: decadeBounds},
+  cacheCosts: {higherIsBetter: false, log: true, get: m => m.cacheCosts, bounds: decadeBounds},
+  cacheWriteCosts: {higherIsBetter: false, log: true, get: m => m.cacheWriteCosts, bounds: decadeBounds},
   costsToRun: {higherIsBetter: false, log: true, get: m => m.costsToRun, bounds: decadeBounds},
   costPerRequest: {higherIsBetter: false, log: true, get: m => costPerRequestOf(m), bounds: decadeBounds},
   contextWindow: {higherIsBetter: true, log: false, get: m => m.contextWindow, bounds: niceLinearBounds},

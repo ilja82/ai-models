@@ -138,7 +138,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'high',
-        overallIntelligence: 14.9,
+        overallIntelligence: 15.0,
         intelligenceEstimatedFrom: 26.4,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -152,7 +152,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
       {
         effort: 'max',
-        overallIntelligence: 20.2,
+        overallIntelligence: 20.3,
         intelligenceEstimatedFrom: 31.9,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -594,7 +594,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'max',
-        overallIntelligence: 21.3,
+        overallIntelligence: 21.2,
         intelligenceEstimatedFrom: 34.3,
         tokensPerRun: 4_560,
         inputTokensPerRun: 4_317,
@@ -1014,7 +1014,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
         cacheHitRate: 0.966,
         tokensPerSecond: 55,
         inputProcessingTime: 1.0,
-        thinkingTime: 42.1,
+        thinkingTime: 47.6,
         outputTime: 9.1,
         timesEstimated: true,
       },
@@ -1039,7 +1039,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
       {
         effort: 'reasoning',
-        overallIntelligence: 10.8,
+        overallIntelligence: 10.7,
         intelligenceEstimatedFrom: 22.2,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -1105,7 +1105,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
       {
         effort: 'reasoning',
-        overallIntelligence: 15.2,
+        overallIntelligence: 15.1,
         intelligenceEstimatedFrom: 27.9,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -1138,7 +1138,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
       {
         effort: 'max',
-        overallIntelligence: 20.7,
+        overallIntelligence: 20.6,
         intelligenceEstimatedFrom: 33.7,
         tokensPerRun: 2_226,
         inputTokensPerRun: 2_048,
@@ -1326,7 +1326,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
         cacheHitRate: 0.95,
         tokensPerSecond: 63,
         inputProcessingTime: 1.1,
-        thinkingTime: 36.9,
+        thinkingTime: 41.8,
         outputTime: 8.0,
         timesEstimated: true,
       },
@@ -1394,7 +1394,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'reasoning',
-        overallIntelligence: 2.6,
+        overallIntelligence: 2.7,
         intelligenceEstimatedFrom: 5.6,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -1826,7 +1826,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'non-reasoning',
-        overallIntelligence: 2.6,
+        overallIntelligence: 2.7,
         intelligenceEstimatedFrom: 5.6,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -1943,7 +1943,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
         cacheHitRate: null,
         tokensPerSecond: 64,
         inputProcessingTime: 2.1,
-        thinkingTime: 36.5,
+        thinkingTime: 41.3,
         outputTime: 7.9,
         timesEstimated: true,
       },
@@ -2372,7 +2372,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'non-reasoning',
-        overallIntelligence: 3.9,
+        overallIntelligence: 4.0,
         intelligenceEstimatedFrom: 8.7,
         tokensPerRun: null,
         inputTokensPerRun: null,
@@ -2991,7 +2991,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'reasoning',
-        overallIntelligence: 27.7,
+        overallIntelligence: 27.6,
         intelligenceEstimatedFrom: 39.9,
         tokensPerRun: 4_705,
         inputTokensPerRun: 4_533,
@@ -3010,7 +3010,7 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     levels: [
       {
         effort: 'reasoning',
-        overallIntelligence: 27.2,
+        overallIntelligence: 27.1,
         intelligenceEstimatedFrom: 39.1,
         tokensPerRun: 4_705,
         inputTokensPerRun: 4_533,

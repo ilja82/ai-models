@@ -55,6 +55,8 @@ export interface AiModel {
   outputCosts: number | null;
   /** Cache read price per 1M tokens, or null if the provider has no cache. */
   cacheCosts: number | null;
+  /** Cache write price per 1M tokens, or null if the provider has no cache or names no write price. */
+  cacheWriteCosts: number | null;
   /** Token limits, or null if no source names them; an embedding or rerank model has no maxOutputTokens. */
   contextWindow: number | null;
   maxInputTokens: number | null;

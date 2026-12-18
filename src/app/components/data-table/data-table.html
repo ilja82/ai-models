@@ -32,13 +32,19 @@
           <th (click)="sort('modelType')" class="sortable" title="What the model is for">Model Type {{ sortIcon('modelType') }}</th>
           <th (click)="sort('inputCosts')" class="sortable">Input $/M {{ sortIcon('inputCosts') }}</th>
           <th (click)="sort('outputCosts')" class="sortable">Output $/M {{ sortIcon('outputCosts') }}</th>
+          <th (click)="sort('cacheCosts')" class="sortable" title="Cache read price; — = no cache, cached tokens cost the input price">
+            Cache Read $/M {{ sortIcon('cacheCosts') }}
+          </th>
+          <th (click)="sort('cacheWriteCosts')" class="sortable" title="Cache write price; — = no cache or no write price">
+            Cache Write $/M {{ sortIcon('cacheWriteCosts') }}
+          </th>
           <th (click)="sort('costsToRun')" class="sortable" title="USD per Intelligence Index run, ~ = estimated tokens">Run
             Cost {{ sortIcon('costsToRun') }}
           </th>
           <th class="sortable" (click)="sortByComputed('costPerRequest')" title="USD per request in the LiteLLM usage of 12 months">
             Cost/Request {{ sortComputedIcon('costPerRequest') }}
           </th>
-          <th (click)="sort('usesCache')" class="sortable">Cache {{ sortIcon('usesCache') }}</th>
+          <th (click)="sort('usesCache')" class="sortable" title="Cache read tokens in the LiteLLM usage of 12 months">Cache {{ sortIcon('usesCache') }}</th>
           <th (click)="sort('contextWindow')" class="sortable">Context {{ sortIcon('contextWindow') }}</th>
           <th (click)="sort('maxInputTokens')" class="sortable">Max In {{ sortIcon('maxInputTokens') }}</th>
           <th (click)="sort('maxOutputTokens')" class="sortable">Max Out {{ sortIcon('maxOutputTokens') }}</th>
@@ -108,6 +114,8 @@
             </td>
             <td class="num hist" [style]="cellStyle(model, 'inputCosts')">{{ formatCost(model.inputCosts) }}</td>
             <td class="num hist" [style]="cellStyle(model, 'outputCosts')">{{ formatCost(model.outputCosts) }}</td>
+            <td class="num hist" [style]="cellStyle(model, 'cacheCosts')">{{ formatCost(model.cacheCosts) }}</td>
+            <td class="num hist" [style]="cellStyle(model, 'cacheWriteCosts')">{{ formatCost(model.cacheWriteCosts) }}</td>
             <td class="num hist" [class.estimated]="model.tokensPerRunEstimated" [attr.title]="runCostTitle(model)"
                 [style]="cellStyle(model, 'costsToRun')">{{ model.tokensPerRunEstimated && model.costsToRun !== null ? '~' : '' }}{{ formatCost(model.costsToRun) }}
             </td>
@@ -153,7 +161,7 @@
         }
         @empty {
           <tr>
-            <td colspan="27" class="empty">No models match the current filters.</td>
+            <td colspan="29" class="empty">No models match the current filters.</td>
           </tr>
         }
       </tbody>

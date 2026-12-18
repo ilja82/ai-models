@@ -249,7 +249,7 @@ describe('DataTableComponent effort levels', () => {
   it('shows the Effort column right after Name with the short label, or a dash without an effort', () => {
     const {el} = render();
     const heads = [...el.querySelectorAll('th')].map(th => th.textContent!.trim());
-    expect(heads.length).toBe(27);
+    expect(heads.length).toBe(29);
     expect(heads[1]).toBe('Effort');
     const labels = [...el.querySelectorAll('tbody tr')].map(tr => tr.querySelector('.effort-label')!.textContent!.trim());
     expect(labels).toEqual(['high', 'on', 'high', '—']);
@@ -346,5 +346,44 @@ describe('DataTableComponent effort levels', () => {
     fixture.componentInstance.searchText.set('small');
     fixture.detectChanges();
     expect(rows(el)).toEqual(['Small on']);
+  });
+});
+
+describe('DataTableComponent cache price columns', () => {
+  afterEach(() => localStorage.clear());
+
+  it('shows the cache read and write prices, a dash if a price is missing', () => {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([
+      testModel({id: 'both', publicName: 'Both', cacheCosts: 0.1, cacheWriteCosts: 1.25, overallIntelligence: 60}),
+      testModel({id: 'read', publicName: 'Read', cacheCosts: 0.05, overallIntelligence: 50}),
+      testModel({id: 'none', publicName: 'None', overallIntelligence: 40}),
+    ]);
+    state.disabledModelIds.set(new Set());
+    state.hiddenProviders.set([]);
+    state.showOnlyPareto.set(false);
+    const fixture = TestBed.createComponent(DataTableComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const heads = [...el.querySelectorAll('th')].map(th => th.textContent!.trim());
+    const readCol = heads.findIndex(h => h.startsWith('Cache Read $/M'));
+    const writeCol = heads.findIndex(h => h.startsWith('Cache Write $/M'));
+    expect(heads.indexOf(heads.find(h => h.startsWith('Output $/M'))!)).toBe(readCol - 1);
+    expect(writeCol).toBe(readCol + 1);
+    const cells = [...el.querySelectorAll('tbody tr')].map(tr => {
+      const td = tr.querySelectorAll('td');
+      return [td[readCol].textContent!.trim(), td[writeCol].textContent!.trim()];
+    });
+    expect(cells).toEqual([['$0.10', '$1.25'], ['$0.05', '—'], ['—', '—']]);
+  });
+
+  it('spans the empty row over every column', () => {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([]);
+    const fixture = TestBed.createComponent(DataTableComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const empty = el.querySelector<HTMLTableCellElement>('td.empty')!;
+    expect(empty.colSpan).toBe(el.querySelectorAll('thead th').length);
   });
 });
