@@ -16,6 +16,11 @@ export const SCATTER3D_DEFAULTS: { x: AxisField; y: AxisField; z: AxisField; log
 
 export const DEFAULT_PLOT_TYPE: PlotType = 'cost';
 
+/** The model types the filter selects without a stored choice or a `type` parameter. */
+export const DEFAULT_MODEL_TYPES: readonly ModelType[] = ['chat'];
+
+const ALL_MODEL_TYPES = 'all';
+
 export interface UrlState {
   view: ViewTab;
   barMetric?: BarMetric;
@@ -135,10 +140,16 @@ export function parseHash(hash: string): UrlState | null {
   if (inputs.length) out.inputModalities = inputs;
   const outputs = parseList(params.getAll('out'), OUTPUT_MODALITIES);
   if (outputs.length) out.outputModalities = outputs;
-  const types = parseList(params.getAll('type'), MODEL_TYPES);
-  if (types.length) out.modelTypes = types;
+  const typeNames = params.getAll('type');
+  const types = parseList(typeNames, MODEL_TYPES);
+  if (typeNames.includes(ALL_MODEL_TYPES)) out.modelTypes = [];
+  else if (types.length) out.modelTypes = types;
 
   return out;
+}
+
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((x, i) => x === b[i]);
 }
 
 function parseList<T extends string>(names: string[], known: readonly T[]): T[] {
@@ -175,7 +186,8 @@ export function serializeHash(s: UrlSnapshot): string {
   if (s.onlyPareto) params.set('pareto', '1');
   s.inputModalities.forEach(m => params.append('in', m));
   s.outputModalities.forEach(m => params.append('out', m));
-  s.modelTypes.forEach(t => params.append('type', t));
+  if (s.modelTypes.length === 0) params.set('type', ALL_MODEL_TYPES);
+  else if (!sameList(s.modelTypes, DEFAULT_MODEL_TYPES)) s.modelTypes.forEach(t => params.append('type', t));
 
   const q = params.toString();
   return q ? `#/${s.view}?${q}` : `#/${s.view}`;

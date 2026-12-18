@@ -3,7 +3,7 @@
     <div class="filter-head">
       <h3 class="panel-title" id="type-title">Model types</h3>
       @if (state.modelTypes().length > 0) {
-        <button type="button" class="link clear" (click)="state.clearModelTypes()">Clear</button>
+        <button type="button" class="link clear" title="Show every model type" (click)="state.clearModelTypes()">Clear</button>
       }
     </div>
     <div class="chips" role="group" aria-labelledby="type-title">

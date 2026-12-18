@@ -17,7 +17,7 @@ import {
 } from '../models/ai-model.model';
 import {AI_MODELS} from '../models/ai-models.data';
 import {AXIS_FIELD_KEYS, AxisField, BarMetric, PLOT_TYPE_KEYS, PlotType, ViewTab} from '../models/view-types';
-import {DEFAULT_PLOT_TYPE, parseHash, SCATTER3D_DEFAULTS, serializeHash} from './url-sync';
+import {DEFAULT_MODEL_TYPES, DEFAULT_PLOT_TYPE, parseHash, SCATTER3D_DEFAULTS, serializeHash} from './url-sync';
 import {otherEffortVariants} from '../models/effort.util';
 import {paretoIds} from '../models/pareto.util';
 
@@ -45,7 +45,7 @@ export class AppState {
   readonly barGroupByModel = signal(this.loadBool('barGroupByModel', true));
   readonly inputModalities = signal<InputModality[]>(this.loadList('inputModalities', INPUT_MODALITIES));
   readonly outputModalities = signal<OutputModality[]>(this.loadList('outputModalities', OUTPUT_MODALITIES));
-  readonly modelTypes = signal<ModelType[]>(this.loadList('modelTypes', MODEL_TYPES));
+  readonly modelTypes = signal<ModelType[]>(this.loadList('modelTypes', MODEL_TYPES, DEFAULT_MODEL_TYPES));
   readonly logScaleX = signal(this.loadBool('logScaleX', true));
   readonly logScale3d = signal(this.loadBool('logScale3d', SCATTER3D_DEFAULTS.log));
 
@@ -231,7 +231,7 @@ export class AppState {
     this.showOnlyPareto.set(parsed.onlyPareto ?? false);
     this.inputModalities.set(parsed.inputModalities ?? []);
     this.outputModalities.set(parsed.outputModalities ?? []);
-    this.modelTypes.set(parsed.modelTypes ?? []);
+    this.modelTypes.set(parsed.modelTypes ?? [...DEFAULT_MODEL_TYPES]);
   }
 
   private loadStr(key: string, fallback: string): string {
@@ -248,12 +248,14 @@ export class AppState {
     return (AXIS_FIELD_KEYS as readonly string[]).includes(v ?? '') ? v as AxisField : fallback;
   }
 
-  private loadList<T extends string>(key: string, known: readonly T[]): T[] {
+  /** The stored list in the order of `known`; `fallback` if nothing is stored or the stored value is broken. */
+  private loadList<T extends string>(key: string, known: readonly T[], fallback: readonly T[] = []): T[] {
     try {
-      const stored = JSON.parse(localStorage.getItem(KEY(key)) ?? '[]') as unknown;
-      return Array.isArray(stored) ? known.filter(m => stored.includes(m)) : [];
+      const raw = localStorage.getItem(KEY(key));
+      const stored = raw === null ? null : JSON.parse(raw) as unknown;
+      return Array.isArray(stored) ? known.filter(m => stored.includes(m)) : [...fallback];
     } catch {
-      return [];
+      return [...fallback];
     }
   }
 

@@ -169,6 +169,23 @@ describe('AppState model type filter', () => {
     expect(state.searchResults()?.map(m => m.id)).toEqual(['embed']);
   });
 
+  it('selects only chat without a stored choice and keeps a stored empty list', () => {
+    expect(TestBed.inject(AppState).modelTypes()).toEqual(['chat']);
+    TestBed.resetTestingModule();
+    localStorage.setItem('ai-models.modelTypes', '[]');
+    expect(TestBed.inject(AppState).modelTypes()).toEqual([]);
+  });
+
+  it('selects only chat for a link without a type parameter', () => {
+    localStorage.setItem('ai-models.modelTypes', JSON.stringify(['embedding']));
+    history.replaceState(null, '', '#/table');
+    try {
+      expect(TestBed.inject(AppState).modelTypes()).toEqual(['chat']);
+    } finally {
+      history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
   it('ignores unknown stored model types', () => {
     localStorage.setItem('ai-models.modelTypes', JSON.stringify(['lorem', 'rerank', 'decision']));
     expect(TestBed.inject(AppState).modelTypes()).toEqual(['decision', 'rerank']);

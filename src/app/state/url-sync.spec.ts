@@ -4,7 +4,7 @@ const DEFAULTS: UrlSnapshot = {
   view: 'scatter', barMetric: 'intelligence', plotType: 'cost', scatter3dX: 'responseTime',
   scatter3dY: 'costsToRun', scatter3dZ: 'intelligence', showAPI: true, showLocal: false,
   showDeprecated: false, showNewModels: false, hiddenProviders: [], groupByModel: true, logScaleX: true, logScale3d: true, onlyPareto: false,
-  inputModalities: [], outputModalities: [], modelTypes: [],
+  inputModalities: [], outputModalities: [], modelTypes: ['chat'],
 };
 
 describe('url-sync plot types', () => {
@@ -66,9 +66,15 @@ describe('url-sync modalities', () => {
 });
 
 describe('url-sync model types', () => {
-  it('omits the parameter without a filter', () => {
+  it('omits the parameter for the default chat filter', () => {
     expect(serializeHash(DEFAULTS)).toBe('#/scatter');
     expect(parseHash('#/scatter')?.modelTypes).toBeUndefined();
+  });
+
+  it('writes type=all for every type and reads it back as an empty list', () => {
+    const hash = serializeHash({...DEFAULTS, modelTypes: []});
+    expect(hash).toBe('#/scatter?type=all');
+    expect(parseHash(hash)).toEqual({view: 'scatter', modelTypes: []});
   });
 
   it('round-trips the model types in filter order and drops unknown names', () => {
