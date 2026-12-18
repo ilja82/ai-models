@@ -16,16 +16,16 @@ export const MODALITY_ICONS: Record<Modality, string> = {
   text: '🔤', image: '🖼️', audio: '🔊', video: '🎬', pdf: '📄', embedding: '🔢', rerank: '🔃',
 };
 
-export const MODEL_TYPES = ['chat', 'decision', 'embedding', 'rerank', 'transcription', 'speech'] as const;
+export const MODEL_TYPES = ['chat', 'decision', 'embedding', 'rerank', 'transcription', 'speech', 'voice'] as const;
 export type ModelType = typeof MODEL_TYPES[number];
 
 export const MODEL_TYPE_LABELS: Record<ModelType, string> = {
   chat: 'Chat', decision: 'Decision', embedding: 'Embedding', rerank: 'Rerank', transcription: 'Speech to text',
-  speech: 'Text to speech',
+  speech: 'Text to speech', voice: 'Speech to speech',
 };
 
 export const MODEL_TYPE_ICONS: Record<ModelType, string> = {
-  chat: '💬', decision: '⚖️', embedding: '🔢', rerank: '🔃', transcription: '📝', speech: '🗣️',
+  chat: '💬', decision: '⚖️', embedding: '🔢', rerank: '🔃', transcription: '📝', speech: '🗣️', voice: '🎙️',
 };
 
 export const MODEL_TYPE_DESCRIPTIONS: Record<ModelType, string> = {
@@ -35,6 +35,7 @@ export const MODEL_TYPE_DESCRIPTIONS: Record<ModelType, string> = {
   rerank: 'Orders documents by their relevance to a query',
   transcription: 'Turns speech into text',
   speech: 'Turns text into speech',
+  voice: 'Talks in real time: takes speech and answers with speech',
 };
 
 export const PROVIDERS = ['bedrock', 'tensorx'] as const;

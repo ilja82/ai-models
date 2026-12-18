@@ -300,6 +300,8 @@ describe('model types and quantization of the data entries', () => {
       expect(MODEL_TYPES, m.id).toContain(m.modelType);
       if (m.outputModalities.includes('embedding')) expect(m.modelType, m.id).toBe('embedding');
       if (m.outputModalities.includes('rerank')) expect(m.modelType, m.id).toBe('rerank');
+      const voice = m.inputModalities.includes('audio') && m.outputModalities.includes('audio');
+      expect(m.modelType === 'voice', m.id).toBe(voice);
     }
   });
 
