@@ -29,6 +29,7 @@
           <th (click)="sort('publicName')" class="sortable">Name {{ sortIcon('publicName') }}</th>
           <th title="Effort level of the values in the row">Effort</th>
           <th (click)="sort('modelName')" class="sortable">Model ID {{ sortIcon('modelName') }}</th>
+          <th (click)="sort('modelType')" class="sortable" title="What the model is for">Model Type {{ sortIcon('modelType') }}</th>
           <th (click)="sort('inputCosts')" class="sortable">Input $/M {{ sortIcon('inputCosts') }}</th>
           <th (click)="sort('outputCosts')" class="sortable">Output $/M {{ sortIcon('outputCosts') }}</th>
           <th (click)="sort('costsToRun')" class="sortable" title="USD per Intelligence Index run, ~ = estimated tokens">Run
@@ -41,9 +42,11 @@
           <th (click)="sort('contextWindow')" class="sortable">Context {{ sortIcon('contextWindow') }}</th>
           <th (click)="sort('maxInputTokens')" class="sortable">Max In {{ sortIcon('maxInputTokens') }}</th>
           <th (click)="sort('maxOutputTokens')" class="sortable">Max Out {{ sortIcon('maxOutputTokens') }}</th>
-          <th (click)="sort('localModel')" class="sortable">Type {{ sortIcon('localModel') }}</th>
+          <th (click)="sort('localModel')" class="sortable" title="Local model or API model">Hosting {{ sortIcon('localModel') }}</th>
           <th (click)="sort('provider')" class="sortable">Provider {{ sortIcon('provider') }}</th>
           <th (click)="sort('minVramRequirement')" class="sortable">VRAM {{ sortIcon('minVramRequirement') }}</th>
+          <th (click)="sort('quantization')" class="sortable"
+              title="Weight format that the provider serves; Q4 for local models">Quant. {{ sortIcon('quantization') }}</th>
           <th (click)="sort('releaseDate')" class="sortable">Released {{ sortIcon('releaseDate') }}</th>
           <th (click)="sort('cutoffDate')" class="sortable">Cutoff {{ sortIcon('cutoffDate') }}</th>
           <th (click)="sort('overallIntelligence')" class="sortable"
@@ -100,6 +103,9 @@
               </td>
             }
             <td class="mono">{{ model.modelName }}</td>
+            <td class="model-type" [title]="modelTypeTitle(model)">
+              <span aria-hidden="true">{{ modelTypeIcon(model) }}</span> {{ modelTypeLabel(model) }}
+            </td>
             <td class="num hist" [style]="cellStyle(model, 'inputCosts')">{{ formatCost(model.inputCosts) }}</td>
             <td class="num hist" [style]="cellStyle(model, 'outputCosts')">{{ formatCost(model.outputCosts) }}</td>
             <td class="num hist" [class.estimated]="model.tokensPerRunEstimated" [attr.title]="runCostTitle(model)"
@@ -115,6 +121,7 @@
             <td class="num hist"
                 [style]="cellStyle(model, 'minVramRequirement')">{{ model.minVramRequirement > 0 ? model.minVramRequirement + ' GB' : '—' }}
             </td>
+            <td class="center mono">{{ model.quantization ?? '—' }}</td>
             <td class="center">{{ model.releaseDate ?? '—' }}</td>
             <td class="center">{{ model.cutoffDate ?? '—' }}</td>
             <td class="num intel hist" [class.estimated]="hasEstimatedScore(model)" [attr.title]="scoreTitle(model)"
@@ -146,7 +153,7 @@
         }
         @empty {
           <tr>
-            <td colspan="25" class="empty">No models match the current filters.</td>
+            <td colspan="27" class="empty">No models match the current filters.</td>
           </tr>
         }
       </tbody>

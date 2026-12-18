@@ -166,6 +166,10 @@
                 }
 
                 <footer class="card-foot">
+                  <span [title]="typeDescriptions[entry.model.modelType]">{{ typeIcons[entry.model.modelType] }} {{ typeLabels[entry.model.modelType] }}</span>
+                  @if (entry.model.quantization) {
+                    <span title="Weight format">{{ entry.model.quantization }}</span>
+                  }
                   <span>Released {{ entry.model.releaseDate ?? 'unknown' }}</span>
                   @if (entry.model.localModel && entry.model.contextWindow !== null) {
                     <span>{{ (entry.model.contextWindow / 1000).toFixed(0) }}K ctx</span>

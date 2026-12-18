@@ -6,6 +6,7 @@ import {
   hasEstimatedScore,
   Modality,
   MODALITY_LABELS,
+  MODEL_TYPE_LABELS,
   priceBlendLabel,
   responseTimeOf,
 } from './ai-model.model';
@@ -117,7 +118,9 @@ export function buildModelTooltipLines(model: AiModel, latest: string | null = n
     `★ Price: ${blended === null ? MISSING : `$${blended.toFixed(3)}/M tokens (blended by usage: ${priceBlendLabel()})`}`,
     `★ Release: ${model.releaseDate ?? MISSING}`,
     `─────────────────`,
-    `Type: ${model.localModel ? 'Local' : 'API'}`,
+    `Model type: ${MODEL_TYPE_LABELS[model.modelType]}`,
+    `Hosting: ${model.localModel ? 'Local' : 'API'}`,
+    model.quantization ? `Quantization: ${model.quantization}` : '',
     `Modalities: ${modalityNames(model.inputModalities)} → ${modalityNames(model.outputModalities)}`,
     `Input: ${perMillion(model.inputCosts)}`,
     `Output: ${perMillion(model.outputCosts)}`,

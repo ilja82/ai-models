@@ -4,7 +4,7 @@ const DEFAULTS: UrlSnapshot = {
   view: 'scatter', barMetric: 'intelligence', plotType: 'cost', scatter3dX: 'responseTime',
   scatter3dY: 'costsToRun', scatter3dZ: 'intelligence', showAPI: true, showLocal: false,
   showDeprecated: false, showNewModels: false, hiddenProviders: [], groupByModel: true, logScaleX: true, logScale3d: true, onlyPareto: false,
-  inputModalities: [], outputModalities: [],
+  inputModalities: [], outputModalities: [], modelTypes: [],
 };
 
 describe('url-sync plot types', () => {
@@ -62,6 +62,20 @@ describe('url-sync modalities', () => {
   it('drops unknown names and sorts the names like the filter', () => {
     expect(parseHash('#/table?in=video&in=lorem&in=image&out=pdf')).toEqual({view: 'table', inputModalities: ['image', 'video']});
     expect(parseHash('#/table?in=embedding')).toEqual({view: 'table'});
+  });
+});
+
+describe('url-sync model types', () => {
+  it('omits the parameter without a filter', () => {
+    expect(serializeHash(DEFAULTS)).toBe('#/scatter');
+    expect(parseHash('#/scatter')?.modelTypes).toBeUndefined();
+  });
+
+  it('round-trips the model types in filter order and drops unknown names', () => {
+    const hash = serializeHash({...DEFAULTS, view: 'table', modelTypes: ['decision', 'embedding']});
+    expect(hash).toBe('#/table?type=decision&type=embedding');
+    expect(parseHash(hash)).toEqual({view: 'table', modelTypes: ['decision', 'embedding']});
+    expect(parseHash('#/table?type=embedding&type=lorem&type=chat')).toEqual({view: 'table', modelTypes: ['chat', 'embedding']});
   });
 });
 

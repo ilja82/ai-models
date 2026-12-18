@@ -38,11 +38,11 @@ describe('ModelToggleComponent modality chips', () => {
   it('disables a chip without matches and shows Clear only with a filter', async () => {
     const {state, fixture} = setUp();
     const el = fixture.nativeElement as HTMLElement;
-    const chip = (label: string) => [...el.querySelectorAll<HTMLButtonElement>('.chip')]
+    const chip = (label: string) => [...el.querySelectorAll<HTMLButtonElement>('.modality-filter .chip')]
       .find(b => b.textContent!.includes(label))!;
     expect(chip('Embedding').disabled).toBe(true);
     expect(chip('Image').disabled).toBe(false);
-    expect(el.querySelector('.clear')).toBeNull();
+    expect(el.querySelector('.modality-filter .clear')).toBeNull();
 
     chip('Image').click();
     await fixture.whenStable();
@@ -51,9 +51,66 @@ describe('ModelToggleComponent modality chips', () => {
     expect(el.querySelectorAll('.model-item').length).toBe(2);
     expect(chip('PDF').disabled).toBe(true);
 
-    el.querySelector<HTMLButtonElement>('.clear')!.click();
+    el.querySelector<HTMLButtonElement>('.modality-filter .clear')!.click();
     await fixture.whenStable();
     expect(state.inputModalities()).toEqual([]);
+  });
+});
+
+describe('ModelToggleComponent model type chips', () => {
+  afterEach(() => localStorage.clear());
+
+  function setUp() {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([
+      testModel({id: 'chat'}),
+      testModel({id: 'vision', inputModalities: ['text', 'image']}),
+      testModel({id: 'decision', modelType: 'decision', inputModalities: ['text', 'image']}),
+      testModel({id: 'embed', modelType: 'embedding', outputModalities: ['embedding']}),
+    ]);
+    state.clearModalities();
+    state.clearModelTypes();
+    const fixture = TestBed.createComponent(ModelToggleComponent);
+    fixture.detectChanges();
+    return {state, fixture, component: fixture.componentInstance};
+  }
+
+  const count = (chips: { type: string; count: number }[], type: string) => chips.find(c => c.type === type)!.count;
+
+  it('counts the models of each type under the modality filter', () => {
+    const {state, component} = setUp();
+    expect(count(component.typeChips(), 'chat')).toBe(2);
+    expect(count(component.typeChips(), 'decision')).toBe(1);
+    expect(count(component.typeChips(), 'rerank')).toBe(0);
+    state.toggleInputModality('image');
+    expect(count(component.typeChips(), 'chat')).toBe(1);
+    expect(count(component.typeChips(), 'embedding')).toBe(0);
+  });
+
+  it('counts the modality chips within the selected types', () => {
+    const {state, component} = setUp();
+    state.toggleModelType('decision');
+    expect(component.inputChips().find(c => c.modality === 'image')!.count).toBe(1);
+  });
+
+  it('filters the model list by a type chip and clears it', async () => {
+    const {state, fixture} = setUp();
+    const el = fixture.nativeElement as HTMLElement;
+    const chip = (label: string) => [...el.querySelectorAll<HTMLButtonElement>('.type-filter .chip')]
+      .find(b => b.textContent!.includes(label))!;
+    expect(chip('Rerank').disabled).toBe(true);
+    expect(el.querySelector('.type-filter .clear')).toBeNull();
+
+    chip('Decision').click();
+    await fixture.whenStable();
+    expect(state.modelTypes()).toEqual(['decision']);
+    expect(chip('Decision').getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll('.model-item').length).toBe(1);
+
+    el.querySelector<HTMLButtonElement>('.type-filter .clear')!.click();
+    await fixture.whenStable();
+    expect(state.modelTypes()).toEqual([]);
+    expect(el.querySelectorAll('.model-item').length).toBe(4);
   });
 });
 

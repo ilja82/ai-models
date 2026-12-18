@@ -1,4 +1,28 @@
 <div class="model-toggle-panel">
+  <section class="type-filter" aria-labelledby="type-title">
+    <div class="filter-head">
+      <h3 class="panel-title" id="type-title">Model types</h3>
+      @if (state.modelTypes().length > 0) {
+        <button type="button" class="link clear" (click)="state.clearModelTypes()">Clear</button>
+      }
+    </div>
+    <div class="chips" role="group" aria-labelledby="type-title">
+      @for (chip of typeChips(); track chip.type) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="chip.active"
+          [attr.aria-pressed]="chip.active"
+          [disabled]="!chip.active && chip.count === 0"
+          [title]="chip.label + ': ' + chip.description"
+          (click)="state.toggleModelType(chip.type)">
+          <span class="icon" aria-hidden="true">{{ chip.icon }}</span>{{ chip.label }}
+          <span class="count">{{ chip.count }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
   <section class="modality-filter" aria-labelledby="modality-title">
     <div class="filter-head">
       <h3 class="panel-title" id="modality-title">Modalities</h3>

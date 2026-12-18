@@ -357,6 +357,7 @@
 
 .card-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
   padding-top: 0.5rem;

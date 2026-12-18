@@ -8,6 +8,9 @@ import {
   latencyOf,
   Modality,
   MODALITY_ICONS,
+  MODEL_TYPE_DESCRIPTIONS,
+  MODEL_TYPE_ICONS,
+  MODEL_TYPE_LABELS,
   NEW_MODEL_MONTHS,
   PROVIDER_LABELS,
   responseTimeOf,
@@ -329,6 +332,18 @@ export class DataTableComponent {
 
   providerLabel(model: AiModel): string {
     return model.provider ? PROVIDER_LABELS[model.provider] : '—';
+  }
+
+  modelTypeLabel(model: AiModel): string {
+    return MODEL_TYPE_LABELS[model.modelType];
+  }
+
+  modelTypeIcon(model: AiModel): string {
+    return MODEL_TYPE_ICONS[model.modelType];
+  }
+
+  modelTypeTitle(model: AiModel): string {
+    return MODEL_TYPE_DESCRIPTIONS[model.modelType];
   }
 
   icons(list: readonly Modality[]): string {
