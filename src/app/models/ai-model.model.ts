@@ -16,6 +16,27 @@ export const MODALITY_ICONS: Record<Modality, string> = {
   text: '🔤', image: '🖼️', audio: '🔊', video: '🎬', pdf: '📄', embedding: '🔢', rerank: '🔃',
 };
 
+export const MODEL_TYPES = ['chat', 'decision', 'embedding', 'rerank', 'transcription', 'speech'] as const;
+export type ModelType = typeof MODEL_TYPES[number];
+
+export const MODEL_TYPE_LABELS: Record<ModelType, string> = {
+  chat: 'Chat', decision: 'Decision', embedding: 'Embedding', rerank: 'Rerank', transcription: 'Speech to text',
+  speech: 'Text to speech',
+};
+
+export const MODEL_TYPE_ICONS: Record<ModelType, string> = {
+  chat: '💬', decision: '⚖️', embedding: '🔢', rerank: '🔃', transcription: '📝', speech: '🗣️',
+};
+
+export const MODEL_TYPE_DESCRIPTIONS: Record<ModelType, string> = {
+  chat: 'Generates text, the general-purpose language models',
+  decision: 'Returns one of a fixed set of typed answers with probabilities, for routing and classification',
+  embedding: 'Returns a vector for search and clustering',
+  rerank: 'Orders documents by their relevance to a query',
+  transcription: 'Turns speech into text',
+  speech: 'Turns text into speech',
+};
+
 export const PROVIDERS = ['bedrock', 'tensorx'] as const;
 export type Provider = typeof PROVIDERS[number];
 
@@ -25,6 +46,8 @@ export interface AiModel {
   id: string;
   publicName: string;
   modelName: string;
+  /** What the model is for: a chat model generates text, a decision model returns one of a fixed set of answers. */
+  modelType: ModelType;
   /** USD per 1M input tokens, or null if the provider does not bill input per token. */
   inputCosts: number | null;
   /** USD per 1M output tokens, or null if the model returns no tokens or the price is unknown. */
@@ -40,6 +63,8 @@ export interface AiModel {
   localModel: boolean;
   /** The provider that serves the API model, or null for a local model. */
   provider: Provider | null;
+  /** Weight format that the provider serves, e.g. FP8 or BF16; Q4 for a local model; null if the provider does not name it. */
+  quantization: string | null;
   minVramRequirement: number;
   /**
    * Intelligence Index score on the scale of the newest index version, or null for a model without benchmark
@@ -197,6 +222,11 @@ export function hasModalities(
   outputs: readonly OutputModality[],
 ): boolean {
   return inputs.every(x => m.inputModalities.includes(x)) && outputs.every(x => m.outputModalities.includes(x));
+}
+
+/** True if the model has one of the asked model types. An empty list asks for every type. */
+export function hasModelType(m: Pick<AiModel, 'modelType'>, types: readonly ModelType[]): boolean {
+  return types.length === 0 || types.includes(m.modelType);
 }
 
 /** Sort order by intelligence, highest first; models without a score go last. */

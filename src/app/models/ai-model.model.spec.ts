@@ -7,11 +7,13 @@ import {
   effectiveCutoffDate,
   hasEstimatedScore,
   hasModalities,
+  hasModelType,
   INPUT_MODALITIES,
   isBenchmarkOutdated,
   isNewModel,
   latencyOf,
   latestBenchmarkVersion,
+  MODEL_TYPES,
   OUTPUT_MODALITIES,
   PRICE_BLEND,
   priceBlendLabel,
@@ -283,6 +285,42 @@ describe('modalities of the data entries', () => {
   });
 });
 
+describe('hasModelType', () => {
+  it('needs one of the asked types and matches every model without a filter', () => {
+    const clef = testModel({modelType: 'decision'});
+    expect(hasModelType(clef, [])).toBe(true);
+    expect(hasModelType(clef, ['chat', 'decision'])).toBe(true);
+    expect(hasModelType(clef, ['chat'])).toBe(false);
+  });
+});
+
+describe('model types and quantization of the data entries', () => {
+  it('gives each entry a known model type that fits its outputs', () => {
+    for (const m of AI_MODELS) {
+      expect(MODEL_TYPES, m.id).toContain(m.modelType);
+      if (m.outputModalities.includes('embedding')) expect(m.modelType, m.id).toBe('embedding');
+      if (m.outputModalities.includes('rerank')) expect(m.modelType, m.id).toBe('rerank');
+    }
+  });
+
+  it('has the tensorx.ai decision models without benchmark', () => {
+    const decision = AI_MODELS.filter(m => m.modelType === 'decision');
+    expect(decision.map(m => m.id).sort()).toEqual(['clef', 'clef-flash']);
+    for (const m of decision) {
+      expect(m.provider, m.id).toBe('tensorx');
+      expect(m.overallIntelligence, m.id).toBeNull();
+    }
+  });
+
+  it('gives each local entry Q4 and each named quantization in upper case', () => {
+    for (const m of AI_MODELS) {
+      if (m.localModel) expect(m.quantization, m.id).toBe('Q4');
+      if (m.quantization !== null) expect(m.quantization, m.id).toMatch(/^[A-Z0-9]+$/);
+      if (m.provider === 'bedrock') expect(m.quantization, m.id).toBeNull();
+    }
+  });
+});
+
 describe('providers of the data entries', () => {
   it('gives each API entry a provider and no local entry one', () => {
     for (const m of AI_MODELS) {
@@ -315,6 +353,14 @@ describe('tooltip modalities', () => {
   it('names the input and output modalities', () => {
     const lines = buildModelTooltipLines(testModel({inputModalities: ['text', 'image'], outputModalities: ['text']}));
     expect(lines).toContain('Modalities: Text, Image → Text');
+  });
+
+  it('names the model type, the hosting and the quantization if known', () => {
+    const lines = buildModelTooltipLines(testModel({modelType: 'decision', quantization: 'BF16'}));
+    expect(lines).toContain('Model type: Decision');
+    expect(lines).toContain('Hosting: API');
+    expect(lines).toContain('Quantization: BF16');
+    expect(buildModelTooltipLines(testModel()).some(l => l.startsWith('Quantization'))).toBe(false);
   });
 });
 

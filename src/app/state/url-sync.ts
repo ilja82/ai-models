@@ -1,4 +1,13 @@
-import {INPUT_MODALITIES, InputModality, OUTPUT_MODALITIES, OutputModality, Provider, PROVIDERS} from '../models/ai-model.model';
+import {
+  INPUT_MODALITIES,
+  InputModality,
+  MODEL_TYPES,
+  ModelType,
+  OUTPUT_MODALITIES,
+  OutputModality,
+  Provider,
+  PROVIDERS,
+} from '../models/ai-model.model';
 import {AXIS_FIELD_KEYS, AxisField, BAR_METRIC_KEYS, BarMetric, PLOT_TYPE_KEYS, PlotType, VIEW_TABS, ViewTab,} from '../models/view-types';
 
 export const SCATTER3D_DEFAULTS: { x: AxisField; y: AxisField; z: AxisField; log: boolean } = {
@@ -25,6 +34,7 @@ export interface UrlState {
   onlyPareto?: boolean;
   inputModalities?: InputModality[];
   outputModalities?: OutputModality[];
+  modelTypes?: ModelType[];
 }
 
 export interface UrlSnapshot {
@@ -45,6 +55,7 @@ export interface UrlSnapshot {
   onlyPareto: boolean;
   inputModalities: readonly InputModality[];
   outputModalities: readonly OutputModality[];
+  modelTypes: readonly ModelType[];
 }
 
 export function parseHash(hash: string): UrlState | null {
@@ -124,6 +135,8 @@ export function parseHash(hash: string): UrlState | null {
   if (inputs.length) out.inputModalities = inputs;
   const outputs = parseList(params.getAll('out'), OUTPUT_MODALITIES);
   if (outputs.length) out.outputModalities = outputs;
+  const types = parseList(params.getAll('type'), MODEL_TYPES);
+  if (types.length) out.modelTypes = types;
 
   return out;
 }
@@ -162,6 +175,7 @@ export function serializeHash(s: UrlSnapshot): string {
   if (s.onlyPareto) params.set('pareto', '1');
   s.inputModalities.forEach(m => params.append('in', m));
   s.outputModalities.forEach(m => params.append('out', m));
+  s.modelTypes.forEach(t => params.append('type', t));
 
   const q = params.toString();
   return q ? `#/${s.view}?${q}` : `#/${s.view}`;

@@ -124,6 +124,57 @@ describe('AppState modality filter', () => {
   });
 });
 
+describe('AppState model type filter', () => {
+  afterEach(() => localStorage.clear());
+
+  function setUp(): AppState {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([
+      testModel({id: 'chat'}),
+      testModel({id: 'vision-decision', modelType: 'decision', inputModalities: ['text', 'image']}),
+      testModel({id: 'decision', modelType: 'decision'}),
+      testModel({id: 'embed', modelType: 'embedding', outputModalities: ['embedding']}),
+    ]);
+    state.disabledModelIds.set(new Set());
+    state.clearModalities();
+    state.clearModelTypes();
+    return state;
+  }
+
+  const ids = (state: AppState) => state.availableModels().map(m => m.id);
+
+  it('keeps the models of any selected type', () => {
+    const state = setUp();
+    state.toggleModelType('decision');
+    expect(ids(state)).toEqual(['vision-decision', 'decision']);
+    state.toggleModelType('embedding');
+    expect(state.modelTypes()).toEqual(['decision', 'embedding']);
+    expect(ids(state)).toEqual(['vision-decision', 'decision', 'embed']);
+    state.clearModelTypes();
+    expect(ids(state).length).toBe(4);
+  });
+
+  it('combines the model types with the modality filter', () => {
+    const state = setUp();
+    state.toggleModelType('decision');
+    state.toggleInputModality('image');
+    expect(ids(state)).toEqual(['vision-decision']);
+    expect(state.hiddenReasons()(state.allModels()[0])).toEqual(['Model type filter', 'Modality filter']);
+  });
+
+  it('applies the model types to the search', () => {
+    const state = setUp();
+    state.toggleModelType('embedding');
+    state.modelSearch.set('lorem');
+    expect(state.searchResults()?.map(m => m.id)).toEqual(['embed']);
+  });
+
+  it('ignores unknown stored model types', () => {
+    localStorage.setItem('ai-models.modelTypes', JSON.stringify(['lorem', 'rerank', 'decision']));
+    expect(TestBed.inject(AppState).modelTypes()).toEqual(['decision', 'rerank']);
+  });
+});
+
 describe('AppState provider filter', () => {
   afterEach(() => localStorage.clear());
 

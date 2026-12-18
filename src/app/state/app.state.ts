@@ -2,10 +2,13 @@ import {computed, effect, Injectable, signal} from '@angular/core';
 import {
   AiModel,
   hasModalities,
+  hasModelType,
   INPUT_MODALITIES,
   InputModality,
   isNewModel,
   latestBenchmarkVersion,
+  MODEL_TYPES,
+  ModelType,
   OUTPUT_MODALITIES,
   OutputModality,
   Provider,
@@ -42,6 +45,7 @@ export class AppState {
   readonly barGroupByModel = signal(this.loadBool('barGroupByModel', true));
   readonly inputModalities = signal<InputModality[]>(this.loadList('inputModalities', INPUT_MODALITIES));
   readonly outputModalities = signal<OutputModality[]>(this.loadList('outputModalities', OUTPUT_MODALITIES));
+  readonly modelTypes = signal<ModelType[]>(this.loadList('modelTypes', MODEL_TYPES));
   readonly logScaleX = signal(this.loadBool('logScaleX', true));
   readonly logScale3d = signal(this.loadBool('logScale3d', SCATTER3D_DEFAULTS.log));
 
@@ -105,6 +109,11 @@ export class AppState {
       const v = this.outputModalities();
       if (this.hydrating) return;
       localStorage.setItem(KEY('outputModalities'), JSON.stringify(v));
+    });
+    effect(() => {
+      const v = this.modelTypes();
+      if (this.hydrating) return;
+      localStorage.setItem(KEY('modelTypes'), JSON.stringify(v));
     });
     effect(() => {
       const v = this.logScaleX();
@@ -177,6 +186,7 @@ export class AppState {
         onlyPareto: this.showOnlyPareto(),
         inputModalities: this.inputModalities(),
         outputModalities: this.outputModalities(),
+        modelTypes: this.modelTypes(),
       });
       if (typeof window === 'undefined') return;
       if (window.location.hash !== hash) {
@@ -221,6 +231,7 @@ export class AppState {
     this.showOnlyPareto.set(parsed.onlyPareto ?? false);
     this.inputModalities.set(parsed.inputModalities ?? []);
     this.outputModalities.set(parsed.outputModalities ?? []);
+    this.modelTypes.set(parsed.modelTypes ?? []);
   }
 
   private loadStr(key: string, fallback: string): string {
@@ -312,16 +323,23 @@ export class AppState {
     return (m: AiModel) => !m.deprecated || picked.has(m.id) || shownByToggle(m);
   });
 
-  /** The models that pass every filter except the modality filter, so the filter chips can count their matches. */
+  /** The models that pass every filter except the modality and model type filters, so the chips can count their matches. */
   readonly modalityPool = computed(() => this.candidateModels().filter(this.isListed()));
+
+  /** True if the model passes the modality and the model type filter. */
+  readonly matchesKind = computed(() => {
+    const inputs = this.inputModalities();
+    const outputs = this.outputModalities();
+    const types = this.modelTypes();
+    return (m: AiModel) => hasModelType(m, types) && hasModalities(m, inputs, outputs);
+  });
 
   /** The models whose name or id contains the search text, deprecated ones included, or null without a search. */
   readonly searchResults = computed(() => {
     const query = this.modelSearch().trim().toLowerCase();
     if (!query) return null;
-    const inputs = this.inputModalities();
-    const outputs = this.outputModalities();
-    return this.candidateModels().filter(m => hasModalities(m, inputs, outputs)
+    const matchesKind = this.matchesKind();
+    return this.candidateModels().filter(m => matchesKind(m)
       && [m.publicName, m.modelName, m.id].some(name => name.toLowerCase().includes(query)));
   });
 
@@ -332,11 +350,7 @@ export class AppState {
     return (m: AiModel) => isListed(m) && !disabled.has(m.id);
   });
 
-  readonly availableModels = computed(() => {
-    const inputs = this.inputModalities();
-    const outputs = this.outputModalities();
-    return this.modalityPool().filter(m => hasModalities(m, inputs, outputs));
-  });
+  readonly availableModels = computed(() => this.modalityPool().filter(this.matchesKind()));
 
   readonly filteredModels = computed(() => {
     const disabled = this.disabledModelIds();
@@ -352,6 +366,7 @@ export class AppState {
     const isListed = this.isListed();
     const inputs = this.inputModalities();
     const outputs = this.outputModalities();
+    const types = this.modelTypes();
     const disabled = this.disabledModelIds();
     return (m: AiModel): string[] => {
       const reasons: string[] = [];
@@ -360,6 +375,7 @@ export class AppState {
       if (!showLocal && m.localModel) reasons.push('Local models hidden');
       if (maxVram !== null && m.localModel && m.minVramRequirement > maxVram) reasons.push(`Needs ${m.minVramRequirement} GB VRAM`);
       if (!isListed(m)) reasons.push('Deprecated');
+      if (!hasModelType(m, types)) reasons.push('Model type filter');
       if (!hasModalities(m, inputs, outputs)) reasons.push('Modality filter');
       if (disabled.has(m.id)) reasons.push('Turned off');
       return reasons;
@@ -384,6 +400,14 @@ export class AppState {
 
   toggleOutputModality(modality: OutputModality): void {
     this.outputModalities.update(list => toggled(OUTPUT_MODALITIES, list, modality));
+  }
+
+  toggleModelType(type: ModelType): void {
+    this.modelTypes.update(list => toggled(MODEL_TYPES, list, type));
+  }
+
+  clearModelTypes(): void {
+    this.modelTypes.set([]);
   }
 
   toggleProvider(provider: Provider): void {

@@ -7,7 +7,14 @@ import {ProfileEntry, ProfileGrouping, ProfileSection, ProfileSort} from '../../
 import {groupProfiles, PROFILE_GROUPING_LABELS, PROFILE_SORT_LABELS, sortProfiles} from '../../models/profile.util';
 import {buildModelTooltipLines, ESTIMATED_TIMES_TEXT} from '../../models/tooltip.util';
 import {BalancedAxis, bestBalancedId} from '../../models/balanced.util';
-import {AiModel, MODALITY_ICONS, MODALITY_LABELS} from '../../models/ai-model.model';
+import {
+  AiModel,
+  MODALITY_ICONS,
+  MODALITY_LABELS,
+  MODEL_TYPE_DESCRIPTIONS,
+  MODEL_TYPE_ICONS,
+  MODEL_TYPE_LABELS,
+} from '../../models/ai-model.model';
 
 @Component({
   selector: 'app-model-profiles',
@@ -25,6 +32,9 @@ export class ModelProfilesComponent {
   readonly grouping = signal<ProfileGrouping>('none');
   readonly icons = MODALITY_ICONS;
   readonly labels = MODALITY_LABELS;
+  readonly typeIcons = MODEL_TYPE_ICONS;
+  readonly typeLabels = MODEL_TYPE_LABELS;
+  readonly typeDescriptions = MODEL_TYPE_DESCRIPTIONS;
   readonly sortOptions = Object.entries(PROFILE_SORT_LABELS) as [ProfileSort, string][];
   readonly groupingOptions = Object.entries(PROFILE_GROUPING_LABELS) as [ProfileGrouping, string][];
 

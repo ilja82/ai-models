@@ -27,6 +27,45 @@ describe('DataTableComponent provider column', () => {
   });
 });
 
+describe('DataTableComponent model type and quantization columns', () => {
+  afterEach(() => localStorage.clear());
+
+  function setUp() {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([
+      testModel({id: 'chat', publicName: 'Chat', quantization: 'FP8', overallIntelligence: 60}),
+      testModel({id: 'clef', publicName: 'Clef', modelType: 'decision', quantization: 'BF16', overallIntelligence: 50}),
+      testModel({id: 'aws', publicName: 'Aws', overallIntelligence: 40}),
+    ]);
+    state.disabledModelIds.set(new Set());
+    state.clearModalities();
+    state.clearModelTypes();
+    const fixture = TestBed.createComponent(DataTableComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const column = (title: string) => {
+      const col = [...el.querySelectorAll('th')].findIndex(th => th.textContent!.trim().startsWith(title));
+      return [...el.querySelectorAll('tbody tr')].map(tr => tr.querySelectorAll('td')[col].textContent!.trim());
+    };
+    return {fixture, el, column};
+  }
+
+  it('shows the model type and the quantization, or a dash without one', () => {
+    const {column} = setUp();
+    expect(column('Model Type')).toEqual(['💬 Chat', '⚖️ Decision', '💬 Chat']);
+    expect(column('Quant.')).toEqual(['FP8', 'BF16', '—']);
+    expect(column('Hosting')).toEqual(['API', 'API', 'API']);
+  });
+
+  it('sorts by quantization with the missing values last', async () => {
+    const {fixture, el, column} = setUp();
+    [...el.querySelectorAll<HTMLElement>('th')].find(th => th.textContent!.includes('Quant.'))!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(column('Quant.')).toEqual(['BF16', 'FP8', '—']);
+  });
+});
+
 describe('DataTableComponent estimated values', () => {
   afterEach(() => localStorage.clear());
 
@@ -210,7 +249,7 @@ describe('DataTableComponent effort levels', () => {
   it('shows the Effort column right after Name with the short label, or a dash without an effort', () => {
     const {el} = render();
     const heads = [...el.querySelectorAll('th')].map(th => th.textContent!.trim());
-    expect(heads.length).toBe(25);
+    expect(heads.length).toBe(27);
     expect(heads[1]).toBe('Effort');
     const labels = [...el.querySelectorAll('tbody tr')].map(tr => tr.querySelector('.effort-label')!.textContent!.trim());
     expect(labels).toEqual(['high', 'on', 'high', '—']);
