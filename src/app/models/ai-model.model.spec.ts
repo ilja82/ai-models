@@ -342,11 +342,18 @@ describe('providers of the data entries', () => {
   });
 
   it('keeps only the selected API models active', () => {
-    const active = AI_MODELS.filter(m => !m.localModel && !m.deprecated).map(m => m.id).sort();
+    const active = AI_MODELS.filter(m => !m.localModel && !m.deprecated && m.provider !== 'mistral').map(m => m.id).sort();
     expect(active).toEqual([
       'claude-haiku-5.5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'deepseek-v4.1-flash-1214',
-      'glm-5.3', 'glm-5.3-flash', 'kimi-k3.1-pro', 'mistral-5-flash-eu', 'mistral-5-nano-eu',
+      'glm-5.3', 'glm-5.3-flash', 'kimi-k3.1-pro',
     ]);
+  });
+
+  it('has the Mistral models of every type, the one that Mistral deprecated deprecated', () => {
+    const mistral = AI_MODELS.filter(m => m.provider === 'mistral');
+    expect(new Set(mistral.map(m => m.modelType))).toEqual(new Set(['chat', 'embedding', 'transcription', 'speech']));
+    expect(mistral.filter(m => m.deprecated).map(m => m.id)).toEqual(['mistral-medium-3-5-eu']);
+    for (const m of mistral) expect(m.localModel, m.id).toBe(false);
   });
 
   it('gives each deprecated entry a deprecation text', () => {

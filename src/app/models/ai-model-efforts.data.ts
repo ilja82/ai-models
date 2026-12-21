@@ -589,6 +589,25 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
     ],
   },
+  'deepseek-v4-1-flash-1017-eu': {
+    effort: 'max',
+    levels: [
+      {
+        effort: 'max',
+        overallIntelligence: 31.2,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 20_442,
+        inputTokensPerRun: 20_290,
+        outputTokensPerRun: 152.3,
+        cacheHitRate: 0.971,
+        tokensPerSecond: 223,
+        inputProcessingTime: 0.8,
+        thinkingTime: 20.3,
+        outputTime: 2.2,
+        timesEstimated: false,
+      },
+    ],
+  },
   'deepseek-v4-flash-0731': {
     effort: 'max',
     levels: [
@@ -1940,6 +1959,25 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
     ],
   },
+  'ministral-14b-2512-eu': {
+    effort: 'non-reasoning',
+    levels: [
+      {
+        effort: 'non-reasoning',
+        overallIntelligence: 1.9,
+        intelligenceEstimatedFrom: 6.0,
+        tokensPerRun: 1_249,
+        inputTokensPerRun: 1_235,
+        outputTokensPerRun: 14.5,
+        cacheHitRate: 0.955,
+        tokensPerSecond: 65,
+        inputProcessingTime: 2.3,
+        thinkingTime: 0.0,
+        outputTime: 7.8,
+        timesEstimated: false,
+      },
+    ],
+  },
   'ministral-3-14B': {
     effort: 'non-reasoning',
     levels: [
@@ -1979,6 +2017,44 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
     ],
   },
   'ministral-3-8B': {
+    effort: 'non-reasoning',
+    levels: [
+      {
+        effort: 'non-reasoning',
+        overallIntelligence: 1.7,
+        intelligenceEstimatedFrom: 5.5,
+        tokensPerRun: 1_126,
+        inputTokensPerRun: 1_107,
+        outputTokensPerRun: 19.6,
+        cacheHitRate: 0.947,
+        tokensPerSecond: 84,
+        inputProcessingTime: 1.9,
+        thinkingTime: 0.0,
+        outputTime: 5.9,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'ministral-3b-2512-eu': {
+    effort: 'non-reasoning',
+    levels: [
+      {
+        effort: 'non-reasoning',
+        overallIntelligence: 1.5,
+        intelligenceEstimatedFrom: 4.8,
+        tokensPerRun: 613,
+        inputTokensPerRun: 586,
+        outputTokensPerRun: 26.8,
+        cacheHitRate: 0.93,
+        tokensPerSecond: 158,
+        inputProcessingTime: 1.5,
+        thinkingTime: 0.0,
+        outputTime: 3.2,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'ministral-8b-2512-eu': {
     effort: 'non-reasoning',
     levels: [
       {
@@ -2111,6 +2187,25 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
     ],
   },
+  'mistral-large-4-eu': {
+    effort: 'high',
+    levels: [
+      {
+        effort: 'high',
+        overallIntelligence: 24.4,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 9_762,
+        inputTokensPerRun: 9_656,
+        outputTokensPerRun: 105.8,
+        cacheHitRate: 0.876,
+        tokensPerSecond: 108,
+        inputProcessingTime: 1.8,
+        thinkingTime: 30.4,
+        outputTime: 4.6,
+        timesEstimated: false,
+      },
+    ],
+  },
   'mistral-large-4-local': {
     effort: 'high',
     levels: [
@@ -2130,6 +2225,25 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
     ],
   },
+  'mistral-medium-3-5-eu': {
+    effort: 'high',
+    levels: [
+      {
+        effort: 'high',
+        overallIntelligence: 4.5,
+        intelligenceEstimatedFrom: 4.6,
+        tokensPerRun: 2_987,
+        inputTokensPerRun: 2_932,
+        outputTokensPerRun: 55.2,
+        cacheHitRate: 0.937,
+        tokensPerSecond: 134,
+        inputProcessingTime: 7.5,
+        thinkingTime: 18.4,
+        outputTime: 3.7,
+        timesEstimated: false,
+      },
+    ],
+  },
   'mistral-medium-3.5-local': {
     effort: 'high',
     levels: [
@@ -2145,6 +2259,25 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
         inputProcessingTime: 7.5,
         thinkingTime: 18.4,
         outputTime: 3.7,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'mistral-small-2603-eu': {
+    effort: 'reasoning',
+    levels: [
+      {
+        effort: 'reasoning',
+        overallIntelligence: 4.2,
+        intelligenceEstimatedFrom: 4.3,
+        tokensPerRun: 987,
+        inputTokensPerRun: 963,
+        outputTokensPerRun: 23.9,
+        cacheHitRate: 0.887,
+        tokensPerSecond: 145,
+        inputProcessingTime: 1.4,
+        thinkingTime: 9.7,
+        outputTime: 3.4,
         timesEstimated: false,
       },
     ],
@@ -3133,6 +3266,44 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
         tokensPerSecond: 97,
         inputProcessingTime: 2.5,
         thinkingTime: 62.7,
+        outputTime: 5.1,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'zai-glm-5-3-flash-eu': {
+    effort: 'max',
+    levels: [
+      {
+        effort: 'max',
+        overallIntelligence: 25.9,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 13_695,
+        inputTokensPerRun: 13_576,
+        outputTokensPerRun: 119.0,
+        cacheHitRate: 0.986,
+        tokensPerSecond: 62,
+        inputProcessingTime: 2.0,
+        thinkingTime: 76.4,
+        outputTime: 8.1,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'zai-glm-5-4-eu': {
+    effort: 'max',
+    levels: [
+      {
+        effort: 'max',
+        overallIntelligence: 37.2,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 13_153,
+        inputTokensPerRun: 13_055,
+        outputTokensPerRun: 97.9,
+        cacheHitRate: 0.985,
+        tokensPerSecond: 97,
+        inputProcessingTime: 2.7,
+        thinkingTime: 29.8,
         outputTime: 5.1,
         timesEstimated: false,
       },
