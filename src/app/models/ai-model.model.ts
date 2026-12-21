@@ -38,10 +38,10 @@ export const MODEL_TYPE_DESCRIPTIONS: Record<ModelType, string> = {
   voice: 'Talks in real time: takes speech and answers with speech',
 };
 
-export const PROVIDERS = ['bedrock', 'tensorx'] as const;
+export const PROVIDERS = ['bedrock', 'tensorx', 'mistral'] as const;
 export type Provider = typeof PROVIDERS[number];
 
-export const PROVIDER_LABELS: Record<Provider, string> = {bedrock: 'AWS Bedrock', tensorx: 'TensorX'};
+export const PROVIDER_LABELS: Record<Provider, string> = {bedrock: 'AWS Bedrock', tensorx: 'TensorX', mistral: 'Mistral (EU)'};
 
 export interface AiModel {
   id: string;

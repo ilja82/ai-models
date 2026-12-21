@@ -222,8 +222,34 @@ describe('AppState provider filter', () => {
   });
 
   it('ignores unknown stored providers', () => {
-    localStorage.setItem('ai-models.hiddenProviders', JSON.stringify(['lorem', 'tensorx']));
+    localStorage.setItem('ai-models.hiddenProviders.v2', JSON.stringify(['lorem', 'tensorx']));
     expect(TestBed.inject(AppState).hiddenProviders()).toEqual(['tensorx']);
+  });
+
+  it('hides Mistral by default, also for a choice stored before Mistral existed', () => {
+    expect(TestBed.inject(AppState).hiddenProviders()).toEqual(['mistral']);
+    TestBed.resetTestingModule();
+    localStorage.setItem('ai-models.hiddenProviders', JSON.stringify([]));
+    expect(TestBed.inject(AppState).hiddenProviders()).toEqual(['mistral']);
+  });
+
+  it('hides Mistral for a link without a hide parameter', () => {
+    localStorage.setItem('ai-models.hiddenProviders.v2', JSON.stringify([]));
+    history.replaceState(null, '', '#/scatter');
+    try {
+      expect(TestBed.inject(AppState).hiddenProviders()).toEqual(['mistral']);
+    } finally {
+      history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
+  it('shows the Mistral models once the provider is shown', () => {
+    const state = setUp();
+    state.allModels.update(list => [...list, testModel({id: 'mi', provider: 'mistral'})]);
+    state.hiddenProviders.set(['mistral']);
+    expect(ids(state)).toEqual(['aws', 'tx', 'local']);
+    state.toggleProvider('mistral');
+    expect(ids(state)).toEqual(['aws', 'tx', 'local', 'mi']);
   });
 });
 

@@ -21,6 +21,11 @@ export const DEFAULT_MODEL_TYPES: readonly ModelType[] = ['chat'];
 
 const ALL_MODEL_TYPES = 'all';
 
+/** The providers the filter hides without a stored choice or a `hide` parameter. */
+export const DEFAULT_HIDDEN_PROVIDERS: readonly Provider[] = ['mistral'];
+
+const NO_HIDDEN_PROVIDERS = 'none';
+
 export interface UrlState {
   view: ViewTab;
   barMetric?: BarMetric;
@@ -119,8 +124,10 @@ export function parseHash(hash: string): UrlState | null {
   if (recent === '1') out.showNewModels = true;
   else if (recent === '0') out.showNewModels = false;
 
-  const hidden = parseList(params.getAll('hide'), PROVIDERS);
-  if (hidden.length) out.hiddenProviders = hidden;
+  const hideNames = params.getAll('hide');
+  const hidden = parseList(hideNames, PROVIDERS);
+  if (hideNames.includes(NO_HIDDEN_PROVIDERS)) out.hiddenProviders = [];
+  else if (hidden.length) out.hiddenProviders = hidden;
 
   const group = params.get('group');
   if (view === 'bar' && (group === '1' || group === '0')) out.groupByModel = group === '1';
@@ -177,7 +184,8 @@ export function serializeHash(s: UrlSnapshot): string {
 
   if (s.showDeprecated) params.set('deprecated', '1');
   if (s.showNewModels) params.set('new', '1');
-  s.hiddenProviders.forEach(p => params.append('hide', p));
+  if (s.hiddenProviders.length === 0) params.set('hide', NO_HIDDEN_PROVIDERS);
+  else if (!sameList(s.hiddenProviders, DEFAULT_HIDDEN_PROVIDERS)) s.hiddenProviders.forEach(p => params.append('hide', p));
   if (s.view === 'bar' && !s.groupByModel) params.set('group', '0');
 
   if (s.view === 'scatter' && !s.logScaleX) params.set('log', '0');

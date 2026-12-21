@@ -2035,6 +2035,44 @@ export const AI_MODEL_EFFORTS: Record<string, ModelEfforts> = {
       },
     ],
   },
+  'mistral-5-flash-eu': {
+    effort: 'max',
+    levels: [
+      {
+        effort: 'max',
+        overallIntelligence: 36.7,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 17_200,
+        inputTokensPerRun: 17_060,
+        outputTokensPerRun: 140.0,
+        cacheHitRate: 0.962,
+        tokensPerSecond: 198,
+        inputProcessingTime: 1.2,
+        thinkingTime: 42.8,
+        outputTime: 2.5,
+        timesEstimated: false,
+      },
+    ],
+  },
+  'mistral-5-nano-eu': {
+    effort: 'max',
+    levels: [
+      {
+        effort: 'max',
+        overallIntelligence: 33.3,
+        intelligenceEstimatedFrom: null,
+        tokensPerRun: 19_218,
+        inputTokensPerRun: 19_076,
+        outputTokensPerRun: 141.5,
+        cacheHitRate: 0.963,
+        tokensPerSecond: 343,
+        inputProcessingTime: 1.1,
+        thinkingTime: 23.5,
+        outputTime: 1.5,
+        timesEstimated: false,
+      },
+    ],
+  },
   'mistral-7B-instruct': {
     effort: 'non-reasoning',
     levels: [

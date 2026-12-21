@@ -3,7 +3,7 @@ import {parseHash, serializeHash, UrlSnapshot} from './url-sync';
 const DEFAULTS: UrlSnapshot = {
   view: 'scatter', barMetric: 'intelligence', plotType: 'cost', scatter3dX: 'responseTime',
   scatter3dY: 'costsToRun', scatter3dZ: 'intelligence', showAPI: true, showLocal: false,
-  showDeprecated: false, showNewModels: false, hiddenProviders: [], groupByModel: true, logScaleX: true, logScale3d: true, onlyPareto: false,
+  showDeprecated: false, showNewModels: false, hiddenProviders: ['mistral'], groupByModel: true, logScaleX: true, logScale3d: true, onlyPareto: false,
   inputModalities: [], outputModalities: [], modelTypes: ['chat'],
 };
 
@@ -94,9 +94,15 @@ describe('url-sync PDF and rerank', () => {
 });
 
 describe('url-sync providers', () => {
-  it('omits the parameter while every provider is shown', () => {
+  it('omits the parameter while only the default providers are hidden', () => {
     expect(serializeHash(DEFAULTS)).toBe('#/scatter');
     expect(parseHash('#/scatter')?.hiddenProviders).toBeUndefined();
+  });
+
+  it('writes hide=none while every provider is shown and round-trips it', () => {
+    const hash = serializeHash({...DEFAULTS, hiddenProviders: []});
+    expect(hash).toBe('#/scatter?hide=none');
+    expect(parseHash(hash)).toEqual({view: 'scatter', hiddenProviders: []});
   });
 
   it('round-trips the hidden providers and drops unknown names', () => {

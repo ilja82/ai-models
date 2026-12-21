@@ -17,11 +17,19 @@ import {
 } from '../models/ai-model.model';
 import {AI_MODELS} from '../models/ai-models.data';
 import {AXIS_FIELD_KEYS, AxisField, BarMetric, PLOT_TYPE_KEYS, PlotType, ViewTab} from '../models/view-types';
-import {DEFAULT_MODEL_TYPES, DEFAULT_PLOT_TYPE, parseHash, SCATTER3D_DEFAULTS, serializeHash} from './url-sync';
+import {
+  DEFAULT_HIDDEN_PROVIDERS,
+  DEFAULT_MODEL_TYPES,
+  DEFAULT_PLOT_TYPE,
+  parseHash,
+  SCATTER3D_DEFAULTS,
+  serializeHash,
+} from './url-sync';
 import {otherEffortVariants} from '../models/effort.util';
 import {paretoIds} from '../models/pareto.util';
 
 const KEY = (k: string) => `ai-models.${k}`;
+const HIDDEN_PROVIDERS_KEY = 'hiddenProviders.v2';
 
 /** Which deprecated models the sidebar lists: none, only the new ones, or all. */
 export type DeprecatedMode = 'none' | 'new' | 'all';
@@ -41,7 +49,7 @@ export class AppState {
   readonly showOnlyPareto = signal(this.loadBool('showOnlyPareto', false));
   readonly showDeprecated = signal(this.loadBool('showDeprecated', false));
   readonly showNewModels = signal(this.loadBool('showNewModels', false));
-  readonly hiddenProviders = signal<Provider[]>(this.loadList('hiddenProviders', PROVIDERS));
+  readonly hiddenProviders = signal<Provider[]>(this.loadList(HIDDEN_PROVIDERS_KEY, PROVIDERS, DEFAULT_HIDDEN_PROVIDERS));
   readonly barGroupByModel = signal(this.loadBool('barGroupByModel', true));
   readonly inputModalities = signal<InputModality[]>(this.loadList('inputModalities', INPUT_MODALITIES));
   readonly outputModalities = signal<OutputModality[]>(this.loadList('outputModalities', OUTPUT_MODALITIES));
@@ -93,7 +101,7 @@ export class AppState {
     effect(() => {
       const v = this.hiddenProviders();
       if (this.hydrating) return;
-      localStorage.setItem(KEY('hiddenProviders'), JSON.stringify(v));
+      localStorage.setItem(KEY(HIDDEN_PROVIDERS_KEY), JSON.stringify(v));
     });
     effect(() => {
       const v = this.barGroupByModel();
@@ -224,7 +232,7 @@ export class AppState {
     this.showLocal.set(parsed.showLocal ?? false);
     this.showDeprecated.set(parsed.showDeprecated ?? false);
     this.showNewModels.set(parsed.showNewModels ?? false);
-    this.hiddenProviders.set(parsed.hiddenProviders ?? []);
+    this.hiddenProviders.set(parsed.hiddenProviders ?? [...DEFAULT_HIDDEN_PROVIDERS]);
     this.barGroupByModel.set(parsed.groupByModel ?? true);
     this.logScaleX.set(parsed.logScaleX ?? true);
     this.logScale3d.set(parsed.logScale3d ?? SCATTER3D_DEFAULTS.log);
