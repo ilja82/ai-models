@@ -44,6 +44,26 @@ describe('runCostOf', () => {
     expect(runCostOf(prices, {...tokens, cacheHitRate: null})).toBeCloseTo(450);
   });
 
+  it('prices the long-context shares of the run at the long-context prices', () => {
+    const long = {...prices, longContextInputCosts: 15, longContextOutputCosts: 75, longContextCacheCosts: 1.5};
+    const shares = {...tokens, longContextInputShare: 0.8, longContextOutputShare: 0.4};
+    const input = 0.2 * (0.9 * 0.3 + 0.1 * 3) + 0.8 * (0.9 * 1.5 + 0.1 * 15);
+    expect(runCostOf(long, shares)).toBeCloseTo(100 * input + 10 * (0.6 * 15 + 0.4 * 75));
+  });
+
+  it('ignores long-context shares without long-context prices, and prices are base prices without shares', () => {
+    const long = {...prices, longContextInputCosts: 15, longContextOutputCosts: 75, longContextCacheCosts: 1.5};
+    const shares = {...tokens, longContextInputShare: 0.8, longContextOutputShare: 0.4};
+    expect(runCostOf(prices, shares)).toBeCloseTo(runCostOf(prices, tokens)!);
+    expect(runCostOf(long, tokens)).toBeCloseTo(runCostOf(prices, tokens)!);
+  });
+
+  it('prices long-context cache hits at the long-context input price without a long-context cache price', () => {
+    const long = {...prices, longContextInputCosts: 15, longContextOutputCosts: 75};
+    const shares = {...tokens, longContextInputShare: 1, longContextOutputShare: 0};
+    expect(runCostOf(long, shares)).toBeCloseTo(100 * 15 + 10 * 15);
+  });
+
   it('gives no run cost without the token split', () => {
     expect(runCostOf(prices, {...tokens, inputTokensPerRun: null})).toBeNull();
     expect(runCostOf(prices, {...tokens, outputTokensPerRun: null})).toBeNull();
@@ -128,6 +148,28 @@ describe('missing measurements', () => {
     expect(cached).toContain('Cache write: $1.250/M tokens');
     expect(buildModelTooltipLines(testModel())).toContain(
       `★ Price: $${blendedPriceOf(testModel())!.toFixed(3)}/M tokens (blended by usage: ${priceBlendLabel()})`);
+  });
+
+  it('shows the long-context prices in the tooltip only for a model with a context price tier', () => {
+    expect(buildModelTooltipLines(testModel()).some(l => l.startsWith('Over '))).toBe(false);
+    const tiered = testModel({longContextThreshold: 100_000, longContextInputCosts: 0.55, longContextOutputCosts: 2.75,
+      longContextCacheCosts: 0.055, longContextCacheWriteCosts: 0.6875});
+    expect(buildModelTooltipLines(tiered)).toContain(
+      'Over 100K prompt tokens: $0.550 in, $2.750 out, $0.055 cache read per 1M tokens');
+  });
+
+  it('gives a long-context share only with long-context prices, and each share is between 0 and 1', () => {
+    for (const m of AI_MODELS) {
+      for (const run of [m, ...m.efforts]) {
+        for (const share of [run.longContextInputShare, run.longContextOutputShare]) {
+          if (share == null) continue;
+          expect(m.longContextInputCosts, m.id).not.toBeNull();
+          expect(m.longContextInputCosts, m.id).toBeDefined();
+          expect(share, m.id).toBeGreaterThanOrEqual(0);
+          expect(share, m.id).toBeLessThanOrEqual(1);
+        }
+      }
+    }
   });
 
   it('shows the run cost, the token split and the cost per request in the tooltip', () => {

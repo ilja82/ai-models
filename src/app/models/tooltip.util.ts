@@ -4,6 +4,7 @@ import {
   costPerRequestOf,
   effectiveCutoffDate,
   hasEstimatedScore,
+  longContextPricesText,
   Modality,
   MODALITY_LABELS,
   MODEL_TYPE_LABELS,
@@ -104,6 +105,7 @@ export function buildModelTooltipLines(model: AiModel, latest: string | null = n
   const responseTime = responseTimeOf(model);
   const perRequest = costPerRequestOf(model);
   const blended = blendedPriceOf(model);
+  const longContext = longContextPricesText(model);
   return [
     `${model.publicName}`,
     model.deprecated ? `⚠️ Deprecated: ${model.deprecationInfo}` : '',
@@ -126,6 +128,7 @@ export function buildModelTooltipLines(model: AiModel, latest: string | null = n
     `Output: ${perMillion(model.outputCosts)}`,
     `Cache read: ${model.cacheCosts === null ? 'no cache, input price' : `$${model.cacheCosts.toFixed(3)}/M tokens`}`,
     model.cacheWriteCosts === null ? '' : `Cache write: $${model.cacheWriteCosts.toFixed(3)}/M tokens`,
+    longContext ?? '',
     tokensPerRunLine(model, latest),
     perRequest === null ? '' : `Cost per request: ${formatUsd(perRequest)} (LiteLLM, ${model.totalRequests} requests)`,
     `Context: ${kiloTokens(model.contextWindow)}`,

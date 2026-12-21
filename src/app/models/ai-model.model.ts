@@ -57,6 +57,16 @@ export interface AiModel {
   cacheCosts: number | null;
   /** Cache write price per 1M tokens, or null if the provider has no cache or names no write price. */
   cacheWriteCosts: number | null;
+  /** Prompt length in tokens above which the long-context prices apply to the whole request; unset without a tier. */
+  longContextThreshold?: number | null;
+  /** USD per 1M input tokens of a request with a prompt above `longContextThreshold`. */
+  longContextInputCosts?: number | null;
+  /** USD per 1M output tokens of a request with a prompt above `longContextThreshold`. */
+  longContextOutputCosts?: number | null;
+  /** Cache read price per 1M tokens of a request with a prompt above `longContextThreshold`. */
+  longContextCacheCosts?: number | null;
+  /** Cache write price per 1M tokens of a request with a prompt above `longContextThreshold`. */
+  longContextCacheWriteCosts?: number | null;
   /** Token limits, or null if no source names them; an embedding or rerank model has no maxOutputTokens. */
   contextWindow: number | null;
   maxInputTokens: number | null;
@@ -96,6 +106,10 @@ export interface AiModel {
   outputTokensPerRun: number | null;
   /** Share of the input tokens read from the cache. */
   cacheHitRate: number | null;
+  /** Share of the input tokens of the run in requests with a prompt above `longContextThreshold`. */
+  longContextInputShare?: number | null;
+  /** Share of the reasoning and answer tokens of the run in requests with a prompt above `longContextThreshold`. */
+  longContextOutputShare?: number | null;
   /**
    * True if the token counts are estimated: from the score, the reasoning flag and the release date, or scaled from
    * the run of an older `benchmarkVersion` (`tokensPerRunScaled`).
@@ -127,6 +141,8 @@ export interface EffortLevelInput {
   inputTokensPerRun: number | null;
   outputTokensPerRun: number | null;
   cacheHitRate: number | null;
+  longContextInputShare?: number | null;
+  longContextOutputShare?: number | null;
   tokensPerSecond: number | null;
   inputProcessingTime: number | null;
   thinkingTime: number | null;
@@ -154,7 +170,11 @@ export interface ModelEfforts {
   levels: EffortLevelInput[];
 }
 
-type RunTokens = Pick<EffortLevelInput, 'inputTokensPerRun' | 'outputTokensPerRun' | 'cacheHitRate'>;
+type RunTokens = Pick<EffortLevelInput,
+  'inputTokensPerRun' | 'outputTokensPerRun' | 'cacheHitRate' | 'longContextInputShare' | 'longContextOutputShare'>;
+
+type RunPrices = Pick<AiModel,
+  'inputCosts' | 'outputCosts' | 'cacheCosts' | 'longContextInputCosts' | 'longContextOutputCosts' | 'longContextCacheCosts'>;
 
 /**
  * The token counts of a run of an older index version on the scale of the newest version: the input and the output
@@ -181,14 +201,34 @@ export function scaleRunTokens<T extends RunTokens & Pick<EffortLevelInput, 'tok
 /**
  * USD for one Intelligence Index run at the prices of the model: cache hits at the cache price, the other input tokens
  * at the input price, reasoning and answer tokens at the output price. Without a cache price, all input tokens cost
- * the input price. Returns null without the token counts or without an input or output price.
+ * the input price. With long-context prices, the long-context shares of the run cost those prices instead. Returns
+ * null without the token counts or without an input or output price.
  */
-export function runCostOf(prices: Pick<AiModel, 'inputCosts' | 'outputCosts' | 'cacheCosts'>, tokens: RunTokens): number | null {
+export function runCostOf(prices: RunPrices, tokens: RunTokens): number | null {
   if (tokens.inputTokensPerRun === null || tokens.outputTokensPerRun === null) return null;
   if (prices.inputCosts === null || prices.outputCosts === null) return null;
   const hits = prices.cacheCosts === null ? 0 : tokens.cacheHitRate ?? 0;
-  const inputPrice = hits * (prices.cacheCosts ?? 0) + (1 - hits) * prices.inputCosts;
-  return tokens.inputTokensPerRun * inputPrice + tokens.outputTokensPerRun * prices.outputCosts;
+  const inputPrice = (input: number, cache: number | null) => hits * (cache ?? input) + (1 - hits) * input;
+  const longInput = prices.longContextInputCosts ?? null;
+  const longOutput = prices.longContextOutputCosts ?? null;
+  const inputShare = longInput === null ? 0 : tokens.longContextInputShare ?? 0;
+  const outputShare = longOutput === null ? 0 : tokens.longContextOutputShare ?? 0;
+  const input = (1 - inputShare) * inputPrice(prices.inputCosts, prices.cacheCosts)
+    + inputShare * inputPrice(longInput ?? 0, prices.longContextCacheCosts ?? null);
+  const output = (1 - outputShare) * prices.outputCosts + outputShare * (longOutput ?? 0);
+  return tokens.inputTokensPerRun * input + tokens.outputTokensPerRun * output;
+}
+
+/**
+ * The long-context prices as text, such as "Over 100K prompt tokens: $0.550 in, $2.750 out, $0.055 cache read per 1M
+ * tokens", or null without them.
+ */
+export function longContextPricesText(m: Pick<AiModel,
+  'longContextThreshold' | 'longContextInputCosts' | 'longContextOutputCosts' | 'longContextCacheCosts'>): string | null {
+  if (m.longContextThreshold == null || m.longContextInputCosts == null || m.longContextOutputCosts == null) return null;
+  const cache = m.longContextCacheCosts == null ? '' : `, $${m.longContextCacheCosts.toFixed(3)} cache read`;
+  return `Over ${m.longContextThreshold / 1000}K prompt tokens: $${m.longContextInputCosts.toFixed(3)} in, `
+    + `$${m.longContextOutputCosts.toFixed(3)} out${cache} per 1M tokens`;
 }
 
 /** USD per request in the LiteLLM usage, or null without requests. */
