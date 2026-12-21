@@ -349,6 +349,36 @@ describe('DataTableComponent effort levels', () => {
   });
 });
 
+describe('DataTableComponent long-context prices', () => {
+  afterEach(() => localStorage.clear());
+
+  it('marks the input and output price of a model with a context price tier and names the shares at the run cost', () => {
+    const state = TestBed.inject(AppState);
+    state.allModels.set([
+      testModel({id: 'tier', publicName: 'Tier', inputCosts: 0.11, outputCosts: 0.55, longContextThreshold: 100_000,
+        longContextInputCosts: 0.55, longContextOutputCosts: 2.75, longContextCacheCosts: 0.055,
+        longContextInputShare: 0.965, longContextOutputShare: 0.455, costsToRun: 1539, overallIntelligence: 60}),
+      testModel({id: 'flat', publicName: 'Flat', costsToRun: 10, overallIntelligence: 50}),
+    ]);
+    state.disabledModelIds.set(new Set());
+    state.hiddenProviders.set([]);
+    state.showOnlyPareto.set(false);
+    const fixture = TestBed.createComponent(DataTableComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const heads = [...el.querySelectorAll('th')].map(th => th.textContent!.trim());
+    const cols = ['Input $/M', 'Output $/M', 'Run'].map(h => heads.findIndex(x => x.startsWith(h)));
+    const [tier, flat] = [...el.querySelectorAll('tbody tr')].map(tr => cols.map(c => tr.querySelectorAll('td')[c]));
+    expect(tier.slice(0, 2).map(td => td.querySelector('.tier-mark')?.textContent)).toEqual(['5×', '5×']);
+    expect(tier[0].getAttribute('title')).toBe(
+      'Over 100K prompt tokens (5×): $0.550 in, $2.750 out, $0.055 cache read per 1M tokens');
+    expect(tier[2].getAttribute('title')).toBe('Index run: 97% of the input and 46% of the output tokens at the '
+      + 'long-context prices (over 100K prompt tokens, 5×)');
+    expect(flat.map(td => td.querySelector('.tier-mark'))).toEqual([null, null, null]);
+    expect(flat.map(td => td.getAttribute('title'))).toEqual([null, null, null]);
+  });
+});
+
 describe('DataTableComponent cache price columns', () => {
   afterEach(() => localStorage.clear());
 

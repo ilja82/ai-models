@@ -78,6 +78,13 @@ describe('effort variants', () => {
     expect(v).toMatchObject({inputTokensPerRun: 40, outputTokensPerRun: 4, cacheHitRate: 0.8, tokensPerRunEstimated: false});
   });
 
+  it('takes the long-context shares of the level, not those of the model', () => {
+    const m = testModel({longContextInputShare: 0.9, longContextOutputShare: 0.5});
+    expect(effortVariant(m, level('low', {longContextInputShare: 0.6, longContextOutputShare: 0.3})))
+      .toMatchObject({longContextInputShare: 0.6, longContextOutputShare: 0.3});
+    expect(effortVariant(m, level('low'))).toMatchObject({longContextInputShare: null, longContextOutputShare: null});
+  });
+
   it('leaves out the current level, which the model itself shows', () => {
     const m = model([level('low'), level('high'), level('max')]);
     expect(otherEffortVariants(m).map(v => v.id)).toEqual(['lorem-1@low', 'lorem-1@max']);

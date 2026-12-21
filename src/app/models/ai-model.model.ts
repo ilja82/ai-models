@@ -219,16 +219,45 @@ export function runCostOf(prices: RunPrices, tokens: RunTokens): number | null {
   return tokens.inputTokensPerRun * input + tokens.outputTokensPerRun * output;
 }
 
+type LongContextPrices = Pick<AiModel, 'inputCosts' | 'outputCosts' | 'longContextThreshold' | 'longContextInputCosts'
+  | 'longContextOutputCosts' | 'longContextCacheCosts'>;
+
 /**
- * The long-context prices as text, such as "Over 100K prompt tokens: $0.550 in, $2.750 out, $0.055 cache read per 1M
- * tokens", or null without them.
+ * The factor of the long-context prices to the base prices, such as "5×", or "2× in, 1.5× out" if the input and the
+ * output factor differ; null without long-context prices.
  */
-export function longContextPricesText(m: Pick<AiModel,
-  'longContextThreshold' | 'longContextInputCosts' | 'longContextOutputCosts' | 'longContextCacheCosts'>): string | null {
-  if (m.longContextThreshold == null || m.longContextInputCosts == null || m.longContextOutputCosts == null) return null;
+export function longContextFactorText(m: LongContextPrices): string | null {
+  if (m.longContextInputCosts == null || m.longContextOutputCosts == null || !m.inputCosts || !m.outputCosts) return null;
+  const factor = (long: number, base: number) => Math.round(long / base * 10) / 10;
+  const input = factor(m.longContextInputCosts, m.inputCosts);
+  const output = factor(m.longContextOutputCosts, m.outputCosts);
+  return input === output ? `${input}×` : `${input}× in, ${output}× out`;
+}
+
+/**
+ * The long-context prices as text, such as "Over 100K prompt tokens (5×): $0.550 in, $2.750 out, $0.055 cache read
+ * per 1M tokens", or null without them.
+ */
+export function longContextPricesText(m: LongContextPrices): string | null {
+  const factor = longContextFactorText(m);
+  if (m.longContextThreshold == null || factor === null) return null;
   const cache = m.longContextCacheCosts == null ? '' : `, $${m.longContextCacheCosts.toFixed(3)} cache read`;
-  return `Over ${m.longContextThreshold / 1000}K prompt tokens: $${m.longContextInputCosts.toFixed(3)} in, `
-    + `$${m.longContextOutputCosts.toFixed(3)} out${cache} per 1M tokens`;
+  return `Over ${m.longContextThreshold / 1000}K prompt tokens (${factor}): $${m.longContextInputCosts!.toFixed(3)} in, `
+    + `$${m.longContextOutputCosts!.toFixed(3)} out${cache} per 1M tokens`;
+}
+
+/**
+ * The long-context shares of the index run as text, such as "Index run: 97% of the input and 46% of the output tokens
+ * at the long-context prices (over 100K prompt tokens, 5×)", or null without shares or without long-context prices.
+ */
+export function longContextSharesText(m: LongContextPrices
+  & Pick<AiModel, 'longContextInputShare' | 'longContextOutputShare'>): string | null {
+  const factor = longContextFactorText(m);
+  if (factor === null || m.longContextThreshold == null) return null;
+  if (m.longContextInputShare == null || m.longContextOutputShare == null) return null;
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  return `Index run: ${percent(m.longContextInputShare)} of the input and ${percent(m.longContextOutputShare)} of the `
+    + `output tokens at the long-context prices (over ${m.longContextThreshold / 1000}K prompt tokens, ${factor})`;
 }
 
 /** USD per request in the LiteLLM usage, or null without requests. */

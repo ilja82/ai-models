@@ -30,8 +30,12 @@
           <th title="Effort level of the values in the row">Effort</th>
           <th (click)="sort('modelName')" class="sortable">Model ID {{ sortIcon('modelName') }}</th>
           <th (click)="sort('modelType')" class="sortable" title="What the model is for">Model Type {{ sortIcon('modelType') }}</th>
-          <th (click)="sort('inputCosts')" class="sortable">Input $/M {{ sortIcon('inputCosts') }}</th>
-          <th (click)="sort('outputCosts')" class="sortable">Output $/M {{ sortIcon('outputCosts') }}</th>
+          <th (click)="sort('inputCosts')" class="sortable" title="Base price; 5× = factor for long prompts, see the cell title">
+            Input $/M {{ sortIcon('inputCosts') }}
+          </th>
+          <th (click)="sort('outputCosts')" class="sortable" title="Base price; 5× = factor for long prompts, see the cell title">
+            Output $/M {{ sortIcon('outputCosts') }}
+          </th>
           <th (click)="sort('cacheCosts')" class="sortable" title="Cache read price; — = no cache, cached tokens cost the input price">
             Cache Read $/M {{ sortIcon('cacheCosts') }}
           </th>
@@ -112,8 +116,13 @@
             <td class="model-type" [title]="modelTypeTitle(model)">
               <span aria-hidden="true">{{ modelTypeIcon(model) }}</span> {{ modelTypeLabel(model) }}
             </td>
-            <td class="num hist" [style]="cellStyle(model, 'inputCosts')">{{ formatCost(model.inputCosts) }}</td>
-            <td class="num hist" [style]="cellStyle(model, 'outputCosts')">{{ formatCost(model.outputCosts) }}</td>
+            @let tierMark = longContextMark(model);
+            <td class="num hist" [style]="cellStyle(model, 'inputCosts')" [attr.title]="longContextTitle(model)">
+              {{ formatCost(model.inputCosts) }}@if (tierMark) {<sup class="tier-mark">{{ tierMark }}</sup>}
+            </td>
+            <td class="num hist" [style]="cellStyle(model, 'outputCosts')" [attr.title]="longContextTitle(model)">
+              {{ formatCost(model.outputCosts) }}@if (tierMark) {<sup class="tier-mark">{{ tierMark }}</sup>}
+            </td>
             <td class="num hist" [style]="cellStyle(model, 'cacheCosts')">{{ formatCost(model.cacheCosts) }}</td>
             <td class="num hist" [style]="cellStyle(model, 'cacheWriteCosts')">{{ formatCost(model.cacheWriteCosts) }}</td>
             <td class="num hist" [class.estimated]="model.tokensPerRunEstimated" [attr.title]="runCostTitle(model)"

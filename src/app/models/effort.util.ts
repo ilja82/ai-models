@@ -79,6 +79,8 @@ export function effortVariant(model: AiModel, level: EffortLevel): AiModel {
     inputTokensPerRun: level.inputTokensPerRun,
     outputTokensPerRun: level.outputTokensPerRun,
     cacheHitRate: level.cacheHitRate,
+    longContextInputShare: level.longContextInputShare ?? null,
+    longContextOutputShare: level.longContextOutputShare ?? null,
     tokensPerRunEstimated: model.tokensPerRunScaled && level.tokensPerRun !== null,
     tokensPerRunScaled: model.tokensPerRunScaled && level.tokensPerRun !== null,
     tokensPerSecond: level.tokensPerSecond,

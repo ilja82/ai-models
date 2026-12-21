@@ -20,6 +20,8 @@ import {
   PROVIDERS,
   releaseTimeOf,
   responseTimeOf,
+  longContextFactorText,
+  longContextSharesText,
   runCostOf,
   scaleRunTokens,
 } from './ai-model.model';
@@ -152,10 +154,24 @@ describe('missing measurements', () => {
 
   it('shows the long-context prices in the tooltip only for a model with a context price tier', () => {
     expect(buildModelTooltipLines(testModel()).some(l => l.startsWith('Over '))).toBe(false);
-    const tiered = testModel({longContextThreshold: 100_000, longContextInputCosts: 0.55, longContextOutputCosts: 2.75,
+    const tiered = testModel({inputCosts: 0.11, outputCosts: 0.55, longContextThreshold: 100_000, longContextInputCosts: 0.55, longContextOutputCosts: 2.75,
       longContextCacheCosts: 0.055, longContextCacheWriteCosts: 0.6875});
     expect(buildModelTooltipLines(tiered)).toContain(
-      'Over 100K prompt tokens: $0.550 in, $2.750 out, $0.055 cache read per 1M tokens');
+      'Over 100K prompt tokens (5×): $0.550 in, $2.750 out, $0.055 cache read per 1M tokens');
+    expect(buildModelTooltipLines(tiered).some(l => l.startsWith('Index run:'))).toBe(false);
+    const run = buildModelTooltipLines({...tiered, longContextInputShare: 0.965, longContextOutputShare: 0.455});
+    expect(run).toContain('Index run: 97% of the input and 46% of the output tokens at the long-context prices '
+      + '(over 100K prompt tokens, 5×)');
+  });
+
+  it('names one long-context factor, or one for input and one for output if they differ', () => {
+    const prices = {inputCosts: 0.11, outputCosts: 0.55, longContextThreshold: 100_000, longContextInputCosts: 0.55,
+      longContextOutputCosts: 2.75, longContextCacheCosts: null};
+    expect(longContextFactorText(prices)).toBe('5×');
+    expect(longContextFactorText({...prices, longContextOutputCosts: 0.825})).toBe('5× in, 1.5× out');
+    expect(longContextFactorText({...prices, longContextInputCosts: null})).toBeNull();
+    expect(longContextFactorText({...prices, inputCosts: null})).toBeNull();
+    expect(longContextSharesText({...prices, longContextInputShare: 0.5, longContextOutputShare: null})).toBeNull();
   });
 
   it('gives a long-context share only with long-context prices, and each share is between 0 and 1', () => {

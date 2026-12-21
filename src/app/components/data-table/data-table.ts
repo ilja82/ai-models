@@ -6,6 +6,9 @@ import {
   costPerRequestOf,
   hasEstimatedScore,
   latencyOf,
+  longContextFactorText,
+  longContextPricesText,
+  longContextSharesText,
   Modality,
   MODALITY_ICONS,
   MODEL_TYPE_DESCRIPTIONS,
@@ -306,7 +309,16 @@ export class DataTableComponent {
   }
 
   runCostTitle(model: AiModel): string | null {
-    return model.tokensPerRunEstimated ? estimatedTokensText(model, this.state.latestBenchmarkVersion()) : null;
+    const estimated = model.tokensPerRunEstimated ? estimatedTokensText(model, this.state.latestBenchmarkVersion()) : null;
+    return [estimated, longContextSharesText(model)].filter(Boolean).join('. ') || null;
+  }
+
+  longContextMark(model: AiModel): string | null {
+    return longContextFactorText(model);
+  }
+
+  longContextTitle(model: AiModel): string | null {
+    return longContextPricesText(model);
   }
 
   timesTitle(model: AiModel): string | null {
