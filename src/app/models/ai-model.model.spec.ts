@@ -368,7 +368,7 @@ describe('model types and quantization of the data entries', () => {
 
   it('has the tensorx.ai decision models without benchmark', () => {
     const decision = AI_MODELS.filter(m => m.modelType === 'decision');
-    expect(decision.map(m => m.id).sort()).toEqual(['clef', 'clef-flash']);
+    expect(decision.map(m => m.id).sort()).toEqual(['clef', 'clef-2', 'clef-flash', 'nemotron-3.5-decision-8B']);
     for (const m of decision) {
       expect(m.provider, m.id).toBe('tensorx');
       expect(m.overallIntelligence, m.id).toBeNull();
